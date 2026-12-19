@@ -2,7 +2,7 @@
 autoload -Uz compinit && compinit
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
-zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}" 'ma=38;2;10;17;38;48;2;153;182;242'
 setopt auto_menu menu_complete complete_in_word always_to_end
 
 # Navegación: escribir el directorio y pulsar Enter entra sin escribir cd
