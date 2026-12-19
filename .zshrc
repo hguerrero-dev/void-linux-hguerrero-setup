@@ -2,7 +2,7 @@
 autoload -Uz compinit && compinit
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
-zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}" 'ma=38;2;10;17;38;48;2;153;182;242'
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 setopt auto_menu menu_complete complete_in_word always_to_end
 
 # Navegación: escribir el directorio y pulsar Enter entra sin escribir cd
@@ -290,4 +290,19 @@ xbps-clean() {
 xbps-list-updates() {
     emulate -L zsh
     xbps-query -M 2>&1 | head -20
+}
+
+# Wrapper legible para XBPS (Void Linux)
+pkg() {
+    case "$1" in
+        install|i)   shift; sudo xbps-install -S "$@" ;;
+        remove|rm)   shift; sudo xbps-remove -R "$@" ;;
+        search|s)    shift; xbps-query -Rs "$@" ;;
+        update|up)   sudo xbps-install -Su ;;
+        clean)       sudo xbps-remove -Oo ;;
+        list)        xbps-query -l ;;
+        *)
+            echo "Usage: pkg {install|remove|search|update|clean|list} [package]"
+            ;;
+    esac
 }
