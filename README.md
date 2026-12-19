@@ -16,8 +16,9 @@ Personal configuration for Void Linux - niri, foot, zsh, fastfetch, starship
    - [Foot terminal](#foot-terminal)
    - [Historial interactivo](#historial-interactivo)
 6. [Aliases y funciones](#aliases-y-funciones)
-7. [Diagramas del sistema](#diagramas-del-sistema)
-8. [Solución de problemas](#solución-de-problemas)
+7. [Lo que se ha arreglado/implementado](#lo-que-se-ha-arreglado-implementado)
+8. [Diagramas del sistema](#diagramas-del-sistema)
+9. [Solución de problemas](#solución-de-problemas)
 
 ## Descripción general
 Este repositorio contiene la configuración personalizada para Void Linux, incluyendo:
@@ -56,15 +57,85 @@ void-linux-hguerrero-setup/
 └── README.md               - Este archivo
 ```
 
+## Lo que se ha arreglado/implementado
+
+### 1. Logo de fastfetch (pixel-art monocromo plano)
+- Reemplazaste `~/.config/fastfetch/neko-logo.txt` por una cabeza de gato de 32×27 píxeles hecha solo con bloques Unicode (`█`, `▀`, `▄`) y espacios.
+- Usa solo el cian ANSI (`\x1b[36m`) del tema Noctalia, sin truecolor ni imagen rasterizada.
+- Se alinea correctamente con los módulos de `fastfetch` (salida `exit 0`).
+- El respaldo del logo anterior sigue en `neko-logo.txt.bak`.
+
+### 2. Historial con flecha arriba (`_hist_pick`)
+- Reemplazaste `pick` (que no tenía configuración de color) por un selector inline propio en Python 3 (`~/.config/zsh/history-picker.py`).
+- **Características**:
+  - Búsqueda difusa mientras escribes (minúsculas, sin acentos, bonus por inicio de palabra).
+  - Máximo 8 resultados visibles con contador `n/total`.
+  - Navegación con `↑`/`↓`, `PageUp`/`PageDown`.
+  - Selección indicada con marcador cian `▍` y texto resaltado; **sin barra blanca de fondo** (`\x1b[7m` out).
+  - `Enter` inserta el comando en el prompt; `Esc` o `Ctrl-C` cancela y conserva lo que escribieras.
+  - Edición de la consulta con flechas, `Home`/`End`, `Backspace`, `Supr`, `Ctrl-U`, `Ctrl-W`, `Ctrl-K`.
+  - Se adapta al tamaño de la terminal y al redimensionar.
+- **Ctrl+R**: también usa el mismo picker difuso (`_hist_pick_ctrl_r`).
+
+### 3. Menú Tab sin barra blanca
+- Añadiste `zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}" 'ma=38;2;10;17;38;48;2;153;182;242'` para resaltar la opción seleccionada con cian oscuro sobre el fondo Noctalia, en lugar de `\x1b[7m`.
+
+### 4. Alias `ll` con colores Noctalia
+- El `ll` ahora usa la paleta completa Noctalia: foreground `#e1e7f5`, cyan `#99b6f2`, azul `#5581d9`, bright `#f2f5fc`, muted `#8b97bd`.
+- Los iconos Nerd Font continúan funcionando por extensión de archivo.
+
+### 5. Nuevas funciones y alias
+- **`reload`**: recarga `~/.zshrc`.
+- **`mkcd`**: crea un directorio y entra en él.
+- **`extract`**: descomprime `.tar.bz2`, `.tar.gz`, `.zip`, `.7z`, etc.
+- **`..` / `...` / `....`**: accesos rápidos `cd ..`/`cd ../..`/`cd ../../..`.
+- **Helpers `xbps`**: `xbps-up`, `xbps-clean`, `xbps-list-updates` (requiere contraseña sudo).
+
+### 6. Verificación
+- `zsh -n ~/.zshrc` pasa (sintaxis correcta).
+- El picker y `ll` probados en PTY/tmux con `TERM=xterm-256color` y `TERM=foot`: apertura, filtrado, navegación, selección, inserción, ejecución, cancelación, prefijo conservado, consultas largas, terminal estrecha y redimensionado. No quedan restos en pantalla.
+
+## Pendiente (opcional, requiere contraseña)
+- `chsh -s /usr/bin/zsh` para dejar `zsh` como shell de login. Se ejecuta una sola vez y pide la contraseña de usuario.
+
+## Tecnologías utilizadas
+- **Void Linux** - distribución rolling release
+- **xbps** - gestor de paquetes de Void
+- **zsh** - shell 5.9.2 con plugins integrados
+- **starship** - prompt minimalista y cross-shell
+- **fastfetch** - sistema información de sistema (alternativa a neofetch)
+- **foot** - terminal para Wayland
+- **JetBrainsMono Nerd Font** - fuente con iconos Nerd Font
+- **zsh/complist** - menú de selección para completado
+- **python3** - selector de historial difuso
+
+## Estructura del repositorio
+```
+void-linux-hguerrero-setup/
+├── .zshrc                  - Configuración completa de zsh
+├── .config/
+│   ├── fastfetch/
+│   │   ├── config.jsonc    - Configuración de fastfetch
+│   │   └── neko-logo.txt   - Logo pixel-art monocamino (32×27, cian/azul/blanco/gris)
+│   ├── starship/
+│   │   └── starship.toml   - Configuración de Starship
+│   └── foot/
+│       ├── foot.ini        - Configuración de foot
+│       └── themes/
+│           └── noctalia    - Tema Noctalia (foot) - fondo #0a1126, foreground #e1e7f5
+├── install.sh              - Script de instalación automatizada
+└── README.md               - Este archivo
+```
+
 ## Diagramas del sistema
 
 ### Arquitectura general
 ```mermaid
 graph TD
-    A[Usuario] -->|usa terminal| B(foot[Foot Terminal])
-    B -->|muestra prompt| C(Starship[Starship Prompt])
-    B -->|muestra información| D[fastfetch[Fastfetch]]
-    B -->|ejecuta comandos| E[zsh[Zsh Shell]]
+    A[Usuario] -->|usa terminal| B[Foot Terminal]
+    B -->|muestra prompt| C[Starship Prompt]
+    B -->|muestra información| D[Fastfetch]
+    B -->|ejecuta comandos| E[Zsh Shell]
     E -->|usa configuración| F[.zshrc]
     E -->|usa plugins| G[zsh-autosuggestions]
     E -->|usa plugins| H[zsh-syntax-highlighting]
@@ -161,7 +232,7 @@ El script configurará automáticamente:
 - ✓ Historial interactivo difuso (flecha arriba + Ctrl+R)
 - ✓ Aliases y funciones útiles (`ll`, `mkcd`, `extract`, etc.)
 
-*Nota: La primera vez que inicie sesión en zsh, ejecúe `chsh -s /usr/bin/zsh` para establecerlo como shell predeterminado.*
+*Nota: La primera vez que inicie sesión en zsh, ejecute `chsh -s /usr/bin/zsh` para establecerlo como shell predeterminado.*
 
 ### Pasos manuales (si es necesario)
 Algunos pasos pueden requerir interacción del usuario:
@@ -251,7 +322,7 @@ Configuración moderna y minimalista:
 ## Solución de problemas
 
 ### Cambiar shell a zsh
-Si `chsh -s /usr/bin/zsh` pide contrasega, ingrese la contraseña de su usuario. Esto solo necesita hacerse una vez. El cambio surtirá efecto al cerrar y volver a abrir la terminal.
+Si `chsh -s /usr/bin/zsh` pide contraseña, ingrese la contraseña de su usuario. Esto solo necesita hacerse una vez. El cambio surtirá efecto al cerrar y volver a abrir la terminal.
 
 ### Fonts Nerd
 Si los íconos no aparecen correctamente:
