@@ -355,3 +355,19 @@ Algunas funciones (`xbps-up`, `xbps-clean`) requieren sudo. Ejecutarlas como usu
 
 ### Cambiar de vuelta a bash
 Si quiere volver a bash: `chsh -s /usr/bin/bash` y reinicie la sesión.
+### 7. Atajos de teclado en Niri
+- **`Mod+L` (`Mod+L`)**: Bloquear la pantalla usando `swaylock`.
+  - Se ha comentado el atajo `Mod+L` original (`focus-column-right`) para evitar conflictos y se ha añadido el nuevo atajo con `hotkey-overlay-title="Bloquear pantalla" { spawn "swaylock"; }`.
+- **`Mod+C` (`Mod+C`)**: Tomar una captura de pantalla usando la acción nativa de Niri.
+  - Se ha comentado el atajo `Mod+C` original (`center-column`) para evitar conflictos y se ha añadido el nuevo atajo con `hotkey-overlay-title="Captura de pantalla" { screenshot; }.
+- Se ha ejecutado `niri validate` y el resultado es: `config is valid`.
+
+### 8. Paquete `pkg` para XBPS
+- Se ha añadido la función `pkg` al final de `~/.zshrc` para gestionar `xbps` con comandos legibles estilo `apt`/`pacman`:
+  - `pkg install` / `pkg i`: equivalente a `sudo xbps-install -S`
+  - `pkg remove` / `pkg rm`: equivalente a `sudo xbps-remove -R`
+  - `pkg search` / `pkg s`: equivalente a `xbps-query -Rs`
+  - `pkg update` / `pkg up`: equivalente a `sudo xbps-install -Su`
+  - `pkg clean`: equivalente a `sudo xbps-remove -Oo`
+  - `pkg list`: equivalente a `xbps-query -l`
+  - Si no se proporciona un comando válido, muestra el mensaje de uso.
