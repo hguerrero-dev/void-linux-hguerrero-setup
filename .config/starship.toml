@@ -1,0 +1,53 @@
+# Starship prompt - moderno y minimalista
+
+add_newline = true
+
+format = """
+[╭─](bold blue)$username$directory$git_branch$docker_context$php$golang$nodejs$python
+[╰─](bold blue)$character"""
+
+[username]
+show_always = true
+style_user = "bold cyan"
+style_root = "bold red"
+format = "[$user]($style)"
+
+[directory]
+style = "bold blue"
+format = " [ $path]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[git_branch]
+symbol = " "
+style = "bold purple"
+format = " [$symbol$branch]($style)"
+
+[docker_context]
+symbol = " "
+style = "bold blue"
+format = " [$symbol$context]($style)"
+
+[php]
+symbol = " "
+style = "bold magenta"
+format = " [$symbol($version )]($style)"
+
+[golang]
+symbol = " "
+style = "bold cyan"
+format = " [$symbol($version )]($style)"
+
+[nodejs]
+symbol = " "
+style = "bold green"
+format = " [$symbol($version )]($style)"
+
+[python]
+symbol = " "
+style = "bold yellow"
+format = " [$symbol($version )]($style)"
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
